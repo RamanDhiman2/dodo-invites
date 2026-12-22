@@ -18,6 +18,7 @@ $('#who').value = guest;
 
 /* ---------- build ---------- */
 const bfly = '<svg class="bfly" viewBox="0 0 20 16"><path d="M10 8C7 1 1 0 1 4s4 5 9 4c-5 1-7 6-4 7s4-4 4-7c0 3 1 8 4 7s1-6-4-7c5 1 9 0 9-4s-6-3-9 4z"/></svg>';
+$('#fans').style.setProperty('--n', invited.length);
 $('#fans').innerHTML = invited.map((e, i) => `
   <div class="rasm" id="${e.k}">${i % 2 ? '' : bfly}
     <div class="hang"><img src="r/${e.fan}.webp" alt="${e.name} ka pankha" data-pv="${e.pv}"></div>
@@ -191,7 +192,7 @@ function frame(now) {
   }
 
   // page
-  if (pz) pz.style.transform = `translateY(${Math.min(sy, H) * .3 * M}px) scale(${1 + Math.min(sy, H) / H * .08 * M})`;
+  if (pz) pz.style.transform = innerWidth >= 900 ? `translateY(${Math.min(sy, H) * .08 * M}px) rotate(${px * 1.2 * M}deg)` : `translateY(${Math.min(sy, H) * .3 * M}px) scale(${1 + Math.min(sy, H) / H * .08 * M})`;
   for (const h of titles) h.style.transform = `translateY(${(rel(h) - .5) * 26 * M}px)`;
   for (const s of sprigs) s.style.transform = `translateY(${(rel(s) - .5) * -H * s.dataset.sp * M}px) rotate(${Math.sin(t * .6 + +s.dataset.sp * 40) * 4 * M}deg)`;
   for (const d of desk) d.style.transform = `translateY(${-sy * .06 * M}px) rotate(${px * 2 * M}deg)` + (d.classList.contains('dr') ? ' scale(-1,1)' : '');
@@ -202,9 +203,11 @@ function frame(now) {
   if (rel(cal) < .72) draw = Math.min(1, draw + dt * .8);
   cal.style.setProperty('--draw', ss(draw).toFixed(3));
 
-  for (const f of fans) {
+  const wide = innerWidth >= 900, rs = $('#rasmein').getBoundingClientRect(), rp = clamp(-rs.top / Math.max(1, rs.height - H));
+  for (const [i, f] of fans.entries()) {
     const r = rel(f.hang); if (r < -.5 || r > 1.5) continue;
-    const o = reduce ? 1 : ss(clamp(1.25 - Math.abs(r - .45) / .4));                 // open in the middle, folded at the edges
+    const o = reduce ? 1 : wide ? ss(clamp(rp * (fans.length + .6) - i))            // desktop: they open one after another along the string
+      : ss(clamp(1.25 - Math.abs(r - .45) / .4));                                  // phone: open in the middle, folded at the edges
     f.img.style.clipPath = sector(o, f.pv);
     f.hang.style.transform = `rotate(${Math.sin(t * 1.1 + f.ph) * (3 + (1 - o) * 4) * M}deg)`;
     if (f.b) f.b.style.transform = `translate(${40 + Math.sin(t * .9 + f.ph) * 60}px, ${30 + Math.cos(t * 1.3 + f.ph) * 20}px) scaleX(${Math.sin(t * 14) * .4 + .6})`;
