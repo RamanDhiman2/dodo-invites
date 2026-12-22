@@ -1,4 +1,4 @@
-import { world3d } from './world3d.js';
+import { world3d, S } from './world3d.js';
 /* ---------- the wedding (sample data) ---------- */
 const EV = [
   { k: 'haldi', name: 'Haldi', day: 10, when: 'Budhvaar, 10 Feb · subah 10 baje', where: 'Zenana Mahal ka aangan', dress: ['#f2c230', '#fff7e0'], dn: 'Peela aur safed', fan: 'fan_yellow', photo: 'haldi', cap: 'Haldi ka aangan', h: [10, 0], len: 3 },
@@ -17,24 +17,13 @@ $$('.gname').forEach(n => n.textContent = guest);
 
 /* ---------- build ---------- */
 $('#fans').innerHTML = invited.map((e, i) => `
-  <div class="fan${i % 2 ? ' alt' : ''}" id="${e.k}">
-    <div class="hang" data-i="${i}"><img src="r/${e.fan}.webp" alt="${e.name} ka pankha"></div>
-    <div class="txt"><h3>${e.name}</h3><p>${e.when}</p><p><em>${e.where}</em></p>
+  <div class="stop" id="${e.k}"><div class="txt ${i % 2 ? 'l' : 'r'}"><h3>${e.name}</h3><p>${e.when}</p><p><em>${e.where}</em></p>
       <p class="dress"><i style="background:${e.dress[0]}"></i><i style="background:${e.dress[1]}"></i> ${e.dn}</p>
-      <button class="btn ghost" type="button" data-ics="${e.k}">Calendar mein jodiye</button></div>
-  </div>`).join('');
+      <button class="btn ghost" type="button" data-ics="${e.k}">Calendar mein jodiye</button></div></div>`).join('');
 
 const shots = invited.map(e => ({ img: `p/${e.photo}.jpg`, cap: e.cap, back: `${e.name}<br>${e.where}` }))
   .concat([{ img: 'p/hero.jpg', cap: 'Swagat dwaar', back: 'Mehmaan yahin se<br>andar aayenge' }]);
-let lines = '';
-for (let i = 0; i < shots.length; i += 2) {
-  const pair = shots.slice(i, i + 2);
-  lines += `<div class="line"><svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 2 Q50 22 100 2" vector-effect="non-scaling-stroke"/></svg>` +
-    pair.map(s => `<div class="frame" tabindex="0"><span class="peg"></span><div class="in">
-      <div class="f"><img src="${s.img}" alt="${s.cap}" loading="lazy"><p>${s.cap}</p></div>
-      <div class="k"><b>${s.cap}</b><span>${s.back}</span></div></div></div>`).join('') + '</div>';
-}
-$('#lines').innerHTML = lines;
+
 
 const heart = '<svg viewBox="0 0 58 54"><path pathLength="160" d="M29 50C8 36 0 22 9 12c8-9 18-4 20 4 2-8 12-13 20-4 9 10 1 24-20 38Z"/></svg>';
 $('#cal').innerHTML = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="h">${d}</span>`).join('') + '<span></span>' +
@@ -109,7 +98,8 @@ $('#gcopy').addEventListener('click', () => { navigator.clipboard?.writeText($('
 
 /* ---------- opening: pull the ribbon ---------- */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const world = world3d($('#world'), reduce);
+const FANS = { fan_yellow: [700, 856], fan_green: [700, 1101], fan_lav: [700, 977], fan_rose: [700, 908], fan_pink: [700, 783] };
+const world = world3d($('#world'), reduce, { fans: invited.map(e => ({ img: `r/${e.fan}.webp`, w: FANS[e.fan][0], h: FANS[e.fan][1] })), shots });
 const bow = $('#bow'), ha = $('.half.a'), hb = $('.half.b'), ba = $('.band.a'), bb = $('.band.b');
 let pull = 0, target = 0, opened = false, drag = null;
 const ease = x => 1 - Math.pow(1 - x, 3);
@@ -154,16 +144,49 @@ addEventListener('deviceorientation', ev => {
   tx = Math.max(-1, Math.min(1, ev.gamma / 25)); ty = Math.max(-1, Math.min(1, (ev.beta - 45) / 25));
 }, { passive: true });
 
-const tilts = $$('.tilt');
-const hero = $('#hero .pz');
-const swing = [...$$('.hang'), ...$$('.frame')].map((el, i) => ({ el, a: 0, v: 0, ph: i * 1.7, fan: el.classList.contains('hang') }));
-for (const s of swing) {
-  s.el.addEventListener('click', () => {
-    s.v += s.fan ? 2.4 : 1.6;
-    if (!s.fan) s.el.classList.toggle('flip');
+/* the film: camera poses tied to places on the page (like the dodo properties walk) */
+let marks = [];
+const mix = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
+const ss = k => k * k * (3 - 2 * k);
+function measure() {
+  const vh = innerHeight, wide = innerWidth > 820, Y = el => el.getBoundingClientRect().top + scrollY, L = [];
+  const add = (y, p, l, side = 0) => L.push({ y, p, l, sx: wide ? side * .17 : 0, sy: wide ? 0 : (side ? .2 : 0) });
+  const far = wide ? 1 : 1.35, P = (x, y, z, lx, ly = 0, lz = 0) => [lx + (x - lx) * far, ly + (y - ly) * far, lz + (z - lz) * far];
+  const sec = id => document.getElementById(id), end = el => Y(el) + el.offsetHeight - vh;
+  add(0, P(S.hero - 1.5, .6, 12.5, S.hero, .4), [S.hero, .4, 0]);
+  add(end(sec('hero')), P(S.hero + 1.2, .2, 8.6, S.hero, .2), [S.hero, .2, 0]);
+  add(Y(sec('letter')) - vh * .2, P(S.letter - 3, 1.4, 10.5, S.letter, .8), [S.letter, .8, 0], 1);
+  add(end(sec('letter')), P(S.letter + 2, .4, 8.5, S.letter, .8), [S.letter, .8, 0], 1);
+  add(Y(sec('date')) - vh * .2, P(S.date + 3, 1.6, 10.5, S.date, .8), [S.date, .8, 0], -1);
+  add(end(sec('date')), P(S.date - 2, .2, 8.5, S.date, .8), [S.date, .8, 0], -1);
+  const fx = S.fanAt, mid = (fx[0][0] + fx[fx.length - 1][0]) / 2;
+  add(Y(sec('rasmein')) - vh * .15, P(mid, 1.2, 25, mid, 1.2), [mid, 1.2, 0]);
+  $$('.stop').forEach((st, i) => {
+    const [x, y, z] = fx[i], side = i % 2 ? -1 : 1;
+    add(Y(st) - vh * .3, P(x + side * 1.6, y + .4, z + 7, x, y, z), [x, y, z], side);
+    add(Y(st) + st.offsetHeight - vh * .9, P(x - side * .8, y, z + 6, x, y, z), [x, y, z], side);
   });
-  if (!s.fan) s.el.addEventListener('keydown', ev => { if (ev.key === 'Enter') s.el.click(); });
+  const [l0, l1] = S.lineEnds;
+  add(Y(sec('yaadein')) - vh * .1, P(l0 - 2, 1.4, 9, l0 + 1.5, .6), [l0 + 1.5, .6, 0]);
+  add(end(sec('yaadein')), P(l1 + 1, 1.4, 9, l1 - 1.5, .6), [l1 - 1.5, .6, 0]);
+  add(Y(sec('venue')) - vh * .2, P(S.palace - 4, .6, 16, S.palace, .3), [S.palace, .3, 0], 1);
+  add(end(sec('venue')), P(S.palace + 1, .2, 10, S.palace, .3), [S.palace, .3, 0], 1);
+  add(Y(sec('rsvp')) - vh * .2, P(S.rsvp + 2, 1.5, 10, S.rsvp, 1), [S.rsvp, 1, 0], -1);
+  add(end(sec('rsvp')), P(S.rsvp - 1, .8, 8.5, S.rsvp, 1), [S.rsvp, 1, 0], -1);
+  add(Y(sec('maker')) - vh * .2, P(S.maker - 2, 1.5, 10, S.maker, 1), [S.maker, 1, 0], 1);
+  add(end(sec('maker')), P(S.maker + 1, .8, 8.5, S.maker, 1), [S.maker, 1, 0], 1);
+  add(Y(sec('end')) - vh * .2, P(S.end - 2, .4, 14, S.end, .4), [S.end, .4, 0]);
+  add(end(sec('end')), P(S.end, .6, 8.5, S.end, .9), [S.end, .9, 0]);
+  marks = L.sort((a, b) => a.y - b.y);
 }
+function poseAt(y) {
+  const L = marks; let i = 0; while (i < L.length - 1 && L[i + 1].y <= y) i++;
+  const a = L[i], b = L[Math.min(L.length - 1, i + 1)], k = b === a ? 0 : ss(Math.max(0, Math.min(1, (y - a.y) / Math.max(1, b.y - a.y))));
+  return { p: mix3(a.p, b.p, k), l: mix3(a.l, b.l, k), sx: mix(a.sx, b.sx, k), sy: mix(a.sy, b.sy, k) };
+}
+const GATE = { p: [0, 0, 11], l: [0, 0, 0], sx: 0, sy: 0 };
+let fly = 0, smooth = null;
+measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);
 const cal = $('#cal'); let draw = 0;
 let lastY = scrollY, vy = 0, last = performance.now();
 
@@ -179,23 +202,11 @@ function frame(now) {
   if (!opened) bow.style.transform = `translateY(${Math.sin(t * 1.6) * 6 * m}px) rotateY(${px * 10 * m}deg) rotateX(${-py * 8 * m}deg)`;
   if (opened && pull > 1.95) $('#gate').hidden = true;
 
-  world.frame(t, dt, sy, px, py);
-  if (hero) hero.style.transform = `translate3d(${px * -10 * m}px, ${Math.min(sy, H) * .22 * m}px, 0) scale(${1 + Math.min(sy, H) / H * .06})`;
-
-  for (const el of tilts) {
-    const r = el.getBoundingClientRect(), c = (r.top + r.height / 2 - H / 2) / H;
-    const k = Math.max(-1, Math.min(1, c)) * m;
-    el.style.transform = `rotateX(${k * 22}deg) rotateY(${px * 5 * m}deg) translateZ(${-Math.abs(k) * 80}px)`;
-    el.style.opacity = 1 - Math.max(0, Math.abs(k) - .55) * 1.6;
-  }
-
-  const kick = Math.max(-1, Math.min(1, vy / 2500)) * m;
-  for (const s of swing) {
-    const r = s.el.getBoundingClientRect(); if (r.bottom < -200 || r.top > H + 200) continue;
-    s.v += (-s.a * 14 - s.v * 1.4 + kick * 6 + Math.sin(t * 1.3 + s.ph) * .9 * m + px * .6 * m) * dt;
-    s.a += s.v * dt;
-    s.el.style.transform = s.fan ? `rotate(${s.a * 9}deg) rotateY(${(Math.sin(t * .7 + s.ph) * 24 + s.a * 30) * m}deg)` : `rotate(${s.a * 6}deg)`;
-  }
+  if (opened) fly = Math.min(1, fly + dt / 1.8);
+  const want = poseAt(sy), f = ss(m ? fly : 1), goal = { p: mix3(GATE.p, want.p, f), l: mix3(GATE.l, want.l, f), sx: mix(0, want.sx, f), sy: mix(0, want.sy, f) };
+  if (!smooth || !m) smooth = goal;
+  else { const k = Math.min(1, dt * 5); smooth = { p: mix3(smooth.p, goal.p, k), l: mix3(smooth.l, goal.l, k), sx: mix(smooth.sx, goal.sx, k), sy: mix(smooth.sy, goal.sy, k) }; }
+  world.frame(t, dt, smooth, px, py, Math.max(-1, Math.min(1, vy / 2500)) * m);
 
   const cr = cal.getBoundingClientRect();
   if (cr.top < H * .7) draw = Math.min(1, draw + dt * .9);
