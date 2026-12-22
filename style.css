@@ -18,7 +18,7 @@ img { display: block; max-width: 100%; }
 button, input, textarea { font: inherit; color: inherit; }
 
 /* ---------- 3D world ---------- */
-#world { position: fixed; inset: 0; perspective: 900px; overflow: hidden; pointer-events: none; z-index: 0; }
+#world { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 0; }
 #world .d { position: absolute; will-change: transform; max-width: none; }
 .silk { inset: -8%; background: url(r/silk.jpg) center/cover; }
 .cn { width: min(42vw, 420px); top: -2vh; }
@@ -103,10 +103,10 @@ h2.t { font-size: clamp(48px, 10vw, 76px); line-height: 1.05; text-align: center
 
 /* fans */
 #fans { display: grid; gap: 4vh; }
-.fan { position: relative; display: grid; grid-template-columns: 46% 1fr; align-items: start; gap: 14px; }
+.fan { position: relative; perspective: 900px; display: grid; grid-template-columns: 46% 1fr; align-items: start; gap: 14px; }
 .fan.alt { grid-template-columns: 1fr 46%; }
 .fan.alt .hang { order: 2; }
-.hang { position: relative; padding-top: 70px; transform-origin: 50% 0; will-change: transform; cursor: pointer; }
+.hang { position: relative; padding-top: 70px; transform-origin: 50% 0; transform-style: preserve-3d; will-change: transform; cursor: pointer; }
 .hang::before { content: ''; position: absolute; left: 50%; top: -60px; height: 136px; width: 1.5px; background: linear-gradient(#a9874f00, #a9874fcc 30%); }
 .hang img { width: 100%; filter: drop-shadow(0 22px 18px #4b2c5e44); }
 .fan .txt { margin-top: 84px; padding: 14px 16px; border-radius: 18px; background: #fdf8f4bf; backdrop-filter: blur(4px); }

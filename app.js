@@ -1,3 +1,4 @@
+import { world3d } from './world3d.js';
 /* ---------- the wedding (sample data) ---------- */
 const EV = [
   { k: 'haldi', name: 'Haldi', day: 10, when: 'Budhvaar, 10 Feb · subah 10 baje', where: 'Zenana Mahal ka aangan', dress: ['#f2c230', '#fff7e0'], dn: 'Peela aur safed', fan: 'fan_yellow', photo: 'haldi', cap: 'Haldi ka aangan', h: [10, 0], len: 3 },
@@ -108,6 +109,7 @@ $('#gcopy').addEventListener('click', () => { navigator.clipboard?.writeText($('
 
 /* ---------- opening: pull the ribbon ---------- */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const world = world3d($('#world'), reduce);
 const bow = $('#bow'), ha = $('.half.a'), hb = $('.half.b'), ba = $('.band.a'), bb = $('.band.b');
 let pull = 0, target = 0, opened = false, drag = null;
 const ease = x => 1 - Math.pow(1 - x, 3);
@@ -122,7 +124,7 @@ function drawBow(p) {
 }
 function open() {
   if (opened) return; opened = true; target = 2;
-  document.body.classList.remove('tied'); document.body.classList.add('open');
+  document.body.classList.remove('tied'); document.body.classList.add('open'); world.open();
   scrollTo(0, 0);
 }
 bow.addEventListener('pointerdown', ev => { if (opened) return; ev.preventDefault(); drag = { x: ev.clientX, y: ev.clientY, p: pull }; bow.style.cursor = 'grabbing'; });
@@ -152,7 +154,6 @@ addEventListener('deviceorientation', ev => {
   tx = Math.max(-1, Math.min(1, ev.gamma / 25)); ty = Math.max(-1, Math.min(1, (ev.beta - 45) / 25));
 }, { passive: true });
 
-const layers = $$('#world .d').map(el => ({ el, z: +el.dataset.z }));
 const tilts = $$('.tilt');
 const hero = $('#hero .pz');
 const swing = [...$$('.hang'), ...$$('.frame')].map((el, i) => ({ el, a: 0, v: 0, ph: i * 1.7, fan: el.classList.contains('hang') }));
@@ -178,11 +179,7 @@ function frame(now) {
   if (!opened) bow.style.transform = `translateY(${Math.sin(t * 1.6) * 6 * m}px) rotateY(${px * 10 * m}deg) rotateX(${-py * 8 * m}deg)`;
   if (opened && pull > 1.95) $('#gate').hidden = true;
 
-  for (const { el, z } of layers) {
-    const extra = el.classList.contains('cn') ? -Math.min(sy, H) * z * .12 : 0;
-    el.style.transform = `translate3d(${px * z * -22 * m}px, ${(py * z * -16 + extra) * m}px, ${z * 14}px)` +
-      (el.classList.contains('silk') ? ` scale(1.05) rotate(${px * .6 * m}deg)` : '');
-  }
+  world.frame(t, dt, sy, px, py);
   if (hero) hero.style.transform = `translate3d(${px * -10 * m}px, ${Math.min(sy, H) * .22 * m}px, 0) scale(${1 + Math.min(sy, H) / H * .06})`;
 
   for (const el of tilts) {
@@ -197,7 +194,7 @@ function frame(now) {
     const r = s.el.getBoundingClientRect(); if (r.bottom < -200 || r.top > H + 200) continue;
     s.v += (-s.a * 14 - s.v * 1.4 + kick * 6 + Math.sin(t * 1.3 + s.ph) * .9 * m + px * .6 * m) * dt;
     s.a += s.v * dt;
-    s.el.style.transform = `rotate(${s.a * (s.fan ? 9 : 6)}deg)`;
+    s.el.style.transform = s.fan ? `rotate(${s.a * 9}deg) rotateY(${(Math.sin(t * .7 + s.ph) * 24 + s.a * 30) * m}deg)` : `rotate(${s.a * 6}deg)`;
   }
 
   const cr = cal.getBoundingClientRect();

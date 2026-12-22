@@ -7,17 +7,13 @@
 <meta name="description" content="Aarav aur Meera ki shaadi ka digital nyota: rasmein, tareekh, jagah aur RSVP, ek link mein.">
 <meta name="theme-color" content="#b9a6d4">
 <link rel="preload" href="r/bow.webp" as="image">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="tied">
 
 <!-- 3D backdrop: silk + embroidery, moves with pointer, tilt and scroll -->
-<div id="world" aria-hidden="true">
-  <div class="silk d" data-z="-0.4"></div>
-  <img class="cn l d" data-z="1.1" src="r/corner.webp" alt="">
-  <img class="cn r d" data-z="1.1" src="r/corner.webp" alt="">
-  <img class="bd d" data-z="1.4" src="r/border.webp" alt="">
-</div>
+<canvas id="world" aria-hidden="true"></canvas>
 
 <!-- opening: pull the ribbon -->
 <section id="gate" aria-label="Nyota kholiye">
