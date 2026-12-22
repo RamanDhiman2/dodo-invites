@@ -293,3 +293,14 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px dashed
   .ebow { width: 130px; }
   .eb { width: 1250px; margin: 20px 0 0 calc(50% - 625px); }
 }
+
+/* flowers never sit on words */
+.back .sp { width: 25%; z-index: 0; }
+.sp.tl { left: -9%; top: -5%; } .sp.br { right: -9%; bottom: -5%; }
+.back > :not(.sp) { position: relative; z-index: 1; }
+.back { padding: 34px 44px; }
+#wear .sprig, #maker .sprig, #end .sprig, #rasmein .sprig { display: none; }
+.ghead::before { content: ''; position: absolute; z-index: -1; left: 50%; top: -20%; width: min(720px, 118%); height: 150%; translate: -50% 0; background: radial-gradient(closest-side, #f7f0fdf2, #f3eafab0 45%, #f3eafa00); }
+.ghead { isolation: isolate; } .ghead .names { color: #472659; }
+.ghead .sv, .ghead .dt, .ghead .to { color: #3d2a4a; }
+@media (min-width: 900px) { .back { padding: 40px 120px; } .back .sp { width: 17%; } .sp.tl { left: -3%; } .sp.br { right: -3%; } }
