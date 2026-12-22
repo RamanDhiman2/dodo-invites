@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aarav & Meera · Shaadi ka nyota · dodo invites</title>
+<meta name="description" content="Aarav aur Meera ki shaadi ka digital nyota: rasmein, tareekh, jagah aur RSVP, ek link mein.">
+<meta name="theme-color" content="#b9a6d4">
+<link rel="preload" href="r/bow.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="tied">
+
+<!-- 3D backdrop: silk + embroidery, moves with pointer, tilt and scroll -->
+<div id="world" aria-hidden="true">
+  <div class="silk d" data-z="-0.4"></div>
+  <img class="cn l d" data-z="1.1" src="r/corner.webp" alt="">
+  <img class="cn r d" data-z="1.1" src="r/corner.webp" alt="">
+  <img class="bd d" data-z="1.4" src="r/border.webp" alt="">
+</div>
+
+<!-- opening: pull the ribbon -->
+<section id="gate" aria-label="Nyota kholiye">
+  <p class="to">Sadar amantran<br><b id="guest">Sharma Parivar</b></p>
+  <h1 class="names"><span>Aarav</span> <i>&amp;</i> <span>Meera</span></h1>
+  <div id="bow" role="button" tabindex="0" aria-label="Ribbon kheench kar nyota kholiye">
+    <div class="band a"></div><div class="band b"></div>
+    <img class="half a" src="r/bow.webp" alt="" draggable="false">
+    <img class="half b" src="r/bow.webp" alt="" draggable="false">
+  </div>
+  <p class="hint">Ribbon ko kheenchiye</p>
+  <button id="skip" type="button">Seedha kholiye</button>
+</section>
+
+<main id="page">
+  <section id="hero" class="sec">
+    <div class="photo"><img class="pz" src="r/couple.jpg" alt="Dulha dulhan phoolon ke mandap ki taraf jaate hue"></div>
+    <div class="over">
+      <p class="sm">Shubh vivah</p>
+      <h2 class="script">Aarav <i>&amp;</i> Meera</h2>
+      <p class="sm">Shukravaar, 12 February 2027 · Udaipur</p>
+      <div class="count" id="count" aria-live="polite">
+        <div><b data-k="d">00</b><small>din</small></div><div><b data-k="h">00</b><small>ghante</small></div><div><b data-k="m">00</b><small>minute</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="letter" class="sec">
+    <h2 class="script t">Aapke liye nyota</h2>
+    <article class="card paper tilt">
+      <img class="fl tl" src="r/corner.webp" alt=""><img class="fl br" src="r/corner.webp" alt="">
+      <p class="dear">Priya <span class="gname">Sharma Parivar</span>,</p>
+      <p>Do parivaar ek ho rahe hain, aur yeh khushi aapke bina adhoori hai. Hamare bachchon ki shaadi mein aapka aashirvaad chahiye.</p>
+      <div class="pair">
+        <div><p class="script n">Aarav</p><p class="par">S/o Shri Rajesh &amp; Smt. Anita Malhotra</p></div>
+        <i class="script">&amp;</i>
+        <div><p class="script n">Meera</p><p class="par">D/o Shri Vikram &amp; Smt. Kavita Rathore</p></div>
+      </div>
+      <p class="sign">Pyaar ke saath,<br><span class="script">dono parivaar</span></p>
+    </article>
+  </section>
+
+  <section id="date" class="sec">
+    <h2 class="script t">Tareekh yaad rakhiye</h2>
+    <div class="card arch tilt">
+      <div class="seal">A<i>&amp;</i>M</div>
+      <p class="mon">February 2027</p>
+      <div class="cal" id="cal"></div>
+      <p class="sm">Phere: shaam 7:30 baje, jheel kinare mandap</p>
+      <button class="btn" type="button" data-ics="all">Saari rasmein calendar mein jodiye</button>
+    </div>
+  </section>
+
+  <section id="rasmein" class="sec">
+    <h2 class="script t">Rasmein</h2>
+    <p class="lead">Har pankhe par ek rasm. Chhuiye, woh jhoolega.</p>
+    <div id="fans"></div>
+  </section>
+
+  <section id="yaadein" class="sec">
+    <h2 class="script t">Taiyaariyan shuru</h2>
+    <p class="lead">Jagah sajne lagi hai. Photo par tap karke dekhiye kahan kya hoga.</p>
+    <div id="lines"></div>
+  </section>
+
+  <section id="venue" class="sec">
+    <h2 class="script t">Kahan aana hai</h2>
+    <div class="card venue tilt">
+      <img class="vp" src="p/hero.jpg" alt="Rajmahal Palace ka aangan, diyon se saja hua">
+      <div class="vt">
+        <p class="script n">Rajmahal Palace</p>
+        <p>Lake Pichola road, Udaipur, Rajasthan</p>
+        <p class="sm">Airport se 35 minute. Mehmaanon ke liye gaadi 9, 10 aur 11 Feb ko.</p>
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Udaipur+Rajasthan" target="_blank" rel="noopener">Map mein raasta dekhiye</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="rsvp" class="sec">
+    <h2 class="script t">Aapka jawab</h2>
+    <form class="card paper" id="form">
+      <p class="dear">Kya <span class="gname">Sharma Parivar</span> aa rahe hain?</p>
+      <div class="row"><span>Kitne log</span><div class="step"><button type="button" data-d="-1" aria-label="Ek kam">−</button><b id="n">2</b><button type="button" data-d="1" aria-label="Ek zyada">+</button></div></div>
+      <fieldset id="which"><legend>Kaun si rasmein</legend></fieldset>
+      <div class="row"><span>Khaana</span>
+        <label class="pill"><input type="radio" name="food" value="Shakahari" checked> Shakahari</label>
+        <label class="pill"><input type="radio" name="food" value="Jain"> Jain</label>
+      </div>
+      <textarea name="msg" rows="2" placeholder="Dulha dulhan ke liye do shabd (zaroori nahi)"></textarea>
+      <button class="btn" type="submit">Jawab bhejiye</button>
+    </form>
+    <div class="card paper" id="done" hidden>
+      <p class="script n">Shukriya!</p>
+      <p id="doneline"></p>
+      <a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp par bhi bata dijiye</a>
+    </div>
+  </section>
+
+  <section id="maker" class="sec">
+    <h2 class="script t">Har mehmaan ka apna link</h2>
+    <p class="lead">Ghar waalon ke liye: naam likhiye, rasmein chuniye, link bhejiye. Mehmaan ko uska naam aur sirf uski rasmein dikhengi.</p>
+    <div class="card paper">
+      <input id="gname" value="Gupta Parivar" aria-label="Mehmaan ka naam">
+      <div id="gev"></div>
+      <p class="link" id="glink"></p>
+      <div class="acts"><button class="btn ghost" type="button" id="gcopy">Link copy kijiye</button><a class="btn" id="gwa" target="_blank" rel="noopener">WhatsApp par bhejiye</a></div>
+    </div>
+  </section>
+
+  <section id="end" class="sec">
+    <img class="endbow" src="r/bow.webp" alt="">
+    <h2 class="script">Aarav <i>&amp;</i> Meera</h2>
+    <p class="sm">Milte hain 12 February ko</p>
+    <p class="made">Nyota banaya <b>dodo invites</b> ne</p>
+  </section>
+</main>
+
+<button id="menu" type="button" aria-expanded="false" aria-controls="nav">Rasmein</button>
+<nav id="nav" hidden></nav>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
